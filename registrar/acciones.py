@@ -1,70 +1,118 @@
 import registrar.usuario as modelo
 import notas.acciones
 
+
 class Acciones:
+
     def registro(self):
-        print("\nOK!! Vamos a registrarte en el sistema .....")
+        print("\nOK!! Vamos a registrarte en el sistema.....")
 
-
-        nombre = input("¿Cual es tu nombre?: ")
-        apellidos = input("¿Cuales son tus apellidos?: ")
-        email = input("¿Introduse tu email?: ")
+        nombre = input("¿Cuál es tu nombre?: ")
+        apellidos = input("¿Cuáles son tus apellidos?: ")
+        email = input("¿Cuál es tu email?: ")
         password = input("Digita tu contraseña: ")
 
-        usuario = modelo.Usuario(nombre, apellidos, email, password)
+        # Datos adicionales de la base de datos
+        estadoUsuario = 1
+        idrol_FK = int(input("Digita el ID del rol: "))
+        idCentro_FK = int(input("Digita el ID del centro: "))
+        idCargo_FK = int(input("Digita el ID del cargo: "))
+
+        # Crear objeto usuario
+        usuario = modelo.Usuario(
+            nombre,
+            apellidos,
+            email,
+            password,
+            estadoUsuario,
+            idrol_FK,
+            idCentro_FK,
+            idCargo_FK
+        )
+
         registro = usuario.registrar()
 
         if registro[0] >= 1:
-            print(f"\nPerfecto {registro[1].nombre} te has registrado con el email {registro[1].email}")
+            print(
+                f"\n¡Perfecto {registro[1].nombreUsuario}!"
+                f" Te has registrado con el email "
+                f"{registro[1].correoUsuario}"
+            )
         else:
-            print(f"\nNo te has registardo correctamente!!")
+            print("\n¡No te has registrado correctamente!")
 
     def login(self):
-        print("\nVale!! Identificate en el sistema...")
+
+        print("\nVale!! Identifícate en el sistema...")
 
         try:
-
-            email = input("¿Introduse tu email?: ")
+            email = input("¿Cuál es tu email?: ")
             password = input("Digita tu contraseña: ")
 
+            # Crear objeto para identificar al usuario
+            usuario = modelo.Usuario(
+                '',
+                '',
+                email,
+                password,
+                None,
+                None,
+                None,
+                None
+            )
 
-            usuario = modelo.Usuario('', '', email, password)
             login = usuario.identificar()
 
-            if email == login[3]:
-                print(f"\nBienvenido@ {login[1]}, ha ingresado correctamente en el sistema el {login[5]}")
+            if login:
+
+                print(
+                    f"\nBienvenido {login[1]}, "
+                    f"has ingresado correctamente "
+                    f"el {login[6]}"
+                )
+
                 self.proximasAcciones(login)
 
+            else:
+                print("\nLogin incorrecto!! Verifica tus datos.")
+
         except Exception as e:
-            #print(type(e))
-            #print(type(e).__name__)
-            print(f"Login incorrecto!! Intentalo mas tarde")
+            print(f"Error al iniciar sesión: {e}")
 
     def proximasAcciones(self, usuario):
+
         print("""
-          Acciones disponibles:
-          -Crear notas (crear)
-          -Mostrar tus notas (mostrar)
-          -Eliminar nota (eliminar)
-          -Salir (salir)
+        ======================================================
+                    MENU DE REGISTRO
+        ======================================================
+        Acciones disponibles:
 
-""")
+        - Crear notas (crear)
+        - Mostrar tus notas (mostrar)
+        - Eliminar nota (eliminar)
+        - Salir (salir)
+        """)
 
-        accion = input("¿Que quieres hacer?: ")
+        accion = input("¿Qué quieres hacer?: ")
+
         hazEl = notas.acciones.Acciones()
 
         if accion == "crear":
             hazEl.crear(usuario)
             self.proximasAcciones(usuario)
+
         elif accion == "mostrar":
             hazEl.mostrar(usuario)
             self.proximasAcciones(usuario)
+
         elif accion == "eliminar":
             hazEl.borrar(usuario)
             self.proximasAcciones(usuario)
+
         elif accion == "salir":
-            print(f"OK {usuario[1]}, hasta pronto!!!...")
-            exit()
-                
-                
-        return None
+            print(f"OK {usuario[1]}, ¡hasta pronto!")
+            return
+
+        else:
+            print("Esa acción no es válida.")
+            self.proximasAcciones(usuario)

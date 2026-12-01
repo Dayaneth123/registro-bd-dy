@@ -10,6 +10,11 @@ Proyecto python y mysql por consola
 from registrar import acciones
 
 print("""
+
+=================================================
+                INICIO
+=================================================
+
 Acciones disponibles:
   - registro
   - login

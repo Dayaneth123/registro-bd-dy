@@ -4,8 +4,8 @@ def conectar():
     database = mysql.connector.connect(
         host ="localhost",
         user="root",
-        password="root",
-        database="registar_python",
+        password="",
+        database="autoevaluaprofe1",
         port=3306
     )
 

@@ -1,4 +1,4 @@
-import notas.nota as modelo
+import menu.nota as modelo
 
 class Acciones:
     def crear(self, usuario):
