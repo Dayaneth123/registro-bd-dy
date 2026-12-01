@@ -1,5 +1,5 @@
 import registrar.usuario as modelo
-import notas.acciones
+import nota.acciones
 
 
 class Acciones:
@@ -95,7 +95,7 @@ class Acciones:
 
         accion = input("¿Qué quieres hacer?: ")
 
-        hazEl = notas.acciones.Acciones()
+        hazEl = ModuleNotFoundError.acciones.Acciones()
 
         if accion == "crear":
             hazEl.crear(usuario)

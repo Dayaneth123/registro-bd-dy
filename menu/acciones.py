@@ -17,12 +17,12 @@ class Acciones:
 
 
     def mostrar(self, usuario):
-            print(f"Vale {usuario[1]}!! Aqui tienes tu notas:")
+            print(f"Vale {usuario[1]}!! Aqui tienes tu menu:")
 
             nota = modelo.Nota(usuario[0])
-            notas = nota.listar()
+            menu = nota.listar()
 
-            for nota in notas:
+            for nota in menu:
                 print("\n******************************************")
                 print(nota[2])
                 print(nota[3])
