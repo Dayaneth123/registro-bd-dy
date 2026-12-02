@@ -9,12 +9,7 @@ cursor = connect[1]
 
 class Usuario:
 
-<<<<<<< HEAD
-    def __init__(self, nombreUsuario, apellidoUsuario, correoUsuario,
-                 contrasenaUsuario, estadoUsuario, idrol_FK, idCentro_FK, idCargo_FK):
-=======
     def __init__(self, nombreUsuario, apellidoUsuario, correoUsuario, contrasenaUsuario, estadoUsuario, idrol_FK, idCentro_FK, idCargo_FK):
->>>>>>> e86cfbd (docs: Se creo nueva carpeta __init__.py)
 
         self.nombreUsuario = nombreUsuario
         self.apellidoUsuario = apellidoUsuario
