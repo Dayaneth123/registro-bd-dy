@@ -1,6 +1,5 @@
 import registrar.usuario as modelo
-import nota.acciones
-
+import menu.acciones 
 
 class Acciones:
 
@@ -13,21 +12,23 @@ class Acciones:
         password = input("Digita tu contraseña: ")
 
         # Datos adicionales de la base de datos
-        estadoUsuario = 1
+        estadoUsuario = 1 
         idrol_FK = int(input("Digita el ID del rol: "))
         idCentro_FK = int(input("Digita el ID del centro: "))
         idCargo_FK = int(input("Digita el ID del cargo: "))
-
+        idAria_FK = int(input("Digita el ID del aria: "))
+        
         # Crear objeto usuario
         usuario = modelo.Usuario(
             nombre,
             apellidos,
             email,
             password,
-            estadoUsuario,
+            estadoUsuario,  
             idrol_FK,
             idCentro_FK,
-            idCargo_FK
+            idCargo_FK,
+            idAria_FK
         )
 
         registro = usuario.registrar()
@@ -55,6 +56,7 @@ class Acciones:
                 '',
                 email,
                 password,
+                None,
                 None,
                 None,
                 None,
@@ -95,7 +97,7 @@ class Acciones:
 
         accion = input("¿Qué quieres hacer?: ")
 
-        hazEl = ModuleNotFoundError.acciones.Acciones()
+        hazEl = menu.acciones.Acciones()
 
         if accion == "crear":
             hazEl.crear(usuario)
