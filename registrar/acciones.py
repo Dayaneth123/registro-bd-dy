@@ -1,5 +1,6 @@
 import registrar.usuario as modelo
-import menu.acciones 
+#import evaluadores.acciones 
+import registrocalificado.acciones
 
 class Acciones:
 
@@ -106,7 +107,7 @@ class Acciones:
 
         accion = input("¿Qué quieres hacer?: ")
 
-        hazEl = menu.acciones.Acciones()
+        hazEl = registrocalificado.acciones.Acciones()
 
         if accion == "1":
             hazEl.mostrar(usuario)
