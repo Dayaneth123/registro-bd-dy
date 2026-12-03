@@ -53,14 +53,7 @@ class Acciones:
             # Crear objeto para identificar al usuario
             usuario = modelo.Usuario(
                 '',
-                '',
-                email,
-                password,
-                None,
-                None,
-                None,
-                None,
-                None
+                '',email,password,None,None,None,None,None
             )
 
             login = usuario.identificar()
