@@ -108,19 +108,43 @@ class Acciones:
 
         hazEl = menu.acciones.Acciones()
 
-        if accion == "crear":
-            hazEl.crear(usuario)
+        if accion == "1":
+            hazEl.añadir(usuario)
             self.proximasAcciones(usuario)
 
-        elif accion == "mostrar":
+        elif accion == "2":
             hazEl.mostrar(usuario)
             self.proximasAcciones(usuario)
 
-        elif accion == "eliminar":
+        elif accion == "3":
+            hazEl.mostrar(usuario)
+            self.proximasAcciones(usuario)
+
+        elif accion == "4":
+            hazEl.mostrar(usuario)
+            self.proximasAcciones(usuario)
+
+        elif accion == "5":
+            hazEl.mostrar(usuario)
+            self.proximasAcciones(usuario)
+
+        elif accion == "6":
+            hazEl.mostrar(usuario)
+            self.proximasAcciones(usuario)
+
+        elif accion == "7":
+            hazEl.mostrar(usuario)
+            self.proximasAcciones(usuario)
+
+        elif accion == "8":
+            hazEl.mostrar(usuario)
+            self.proximasAcciones(usuario)        
+
+        elif accion == "9":
             hazEl.borrar(usuario)
             self.proximasAcciones(usuario)
 
-        elif accion == "salir":
+        elif accion == "10":
             print(f"OK {usuario[1]}, ¡hasta pronto!")
             return
 
