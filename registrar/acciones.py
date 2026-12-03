@@ -89,10 +89,19 @@ class Acciones:
         ======================================================
         Acciones disponibles:
 
-        - Crear notas (crear)
-        - Mostrar tus notas (mostrar)
-        - Eliminar nota (eliminar)
-        - Salir (salir)
+        1. Añadir registro calificado
+        2. Crear autoevaluacion
+        3. Subir evidencias 
+        4. Actualizar autoevaluacion
+        5. Asignar evaluador
+        7. Ver programa de autoevaluacion
+        8. Ver resultado de la autoevaluacion
+        9. Eliminar programa de autoevaluacion
+        10. Salir
+        =======================================================  
+        
+        9. Eliminar programa de autoevaluacion
+        10. Salir
         """)
 
         accion = input("¿Qué quieres hacer?: ")
