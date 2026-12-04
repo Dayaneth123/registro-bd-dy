@@ -31,7 +31,7 @@ class Usuario:
         # Cifrar contraseña SHA-256 (como string hexadecimal)
         cifrado = hashlib.sha256()
         cifrado.update(self.contrasenaUsuario.encode('utf8'))
-        contrasena = cifrado.hexdigest() 
+        contrasena = cifrado.hexdigest()
 
         sql = """
         INSERT INTO usuarios(
@@ -51,10 +51,10 @@ class Usuario:
 
         usuario = (
             fecha,
-            self.nombreUsuario,      
-            self.apellidoUsuario,    
-            self.correoUsuario,      
-            contrasena,              
+            self.nombreUsuario,
+            self.apellidoUsuario,
+            self.correoUsuario,
+            contrasena,
             self.idrol_FK,
             self.idCentro_FK,
             self.idCargo_FK,
@@ -82,18 +82,19 @@ class Usuario:
         # Cifrar contraseña
         cifrado = hashlib.sha256()
         cifrado.update(self.contrasenaUsuario.encode('utf8'))
-        contrasena = cifrado.hexdigest()  
+        contrasena = cifrado.hexdigest()
 
         sql = """
-        SELECT *
-        FROM usuarios
-        WHERE correoUsuario = %s
-        AND contrasenaUsuario = %s
-        AND estadoUsuario = 1
+        SELECT u.*, r.nombrerol
+        FROM usuarios u
+        INNER JOIN roles r ON r.idRol = u.idrol_FK
+        WHERE u.correoUsuario = %s
+        AND u.contrasenaUsuario = %s
+        AND u.estadoUsuario = 1
         """
 
         usuario = (
-            self.correoUsuario,  
+            self.correoUsuario,
             contrasena
         )
 

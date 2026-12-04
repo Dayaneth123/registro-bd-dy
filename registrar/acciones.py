@@ -1,5 +1,4 @@
 import registrar.usuario as modelo
-#import evaluadores.acciones 
 import registrocalificado.acciones
 import  as acciones
 
@@ -15,19 +14,19 @@ class Acciones:
         password = input("Digita tu contraseña: ")
 
         # Datos adicionales de la base de datos
-        estadoUsuario = 1 
+        estadoUsuario = 1
         idrol_FK = int(input("Digita el ID del rol: "))
         idCentro_FK = int(input("Digita el ID del centro: "))
         idCargo_FK = int(input("Digita el ID del cargo: "))
         idAria_FK = int(input("Digita el ID del aria: "))
-        
+
         # Crear objeto usuario
         usuario = modelo.Usuario(
             nombre,
             apellidos,
             email,
             password,
-            estadoUsuario,  
+            estadoUsuario,
             idrol_FK,
             idCentro_FK,
             idCargo_FK,
@@ -65,9 +64,9 @@ class Acciones:
             if login:
 
                 print(
-                    f"\nBienvenido {login[1]}, "
+                    f"\nBienvenido {login[2]}, "
                     f"has ingresado correctamente "
-                    f"el {login[6]}"
+                    f"el {login[1]}"
                 )
 
                 self.proximasAcciones(login)
@@ -79,6 +78,12 @@ class Acciones:
             print(f"Error al iniciar sesión: {e}")
 
     def proximasAcciones(self, usuario):
+        rol_usuario = str(usuario[-1]).strip().lower()
+
+        if rol_usuario in ("aseguramiento de calidad", "aseguramiento de calidad dg"):
+            hazElDG = accionesDG.Accion()
+            hazElDG.mostrarAcciones(usuario)
+            return
 
         print("""
         ======================================================
@@ -87,14 +92,9 @@ class Acciones:
         Acciones disponibles:
 
         1. Añadir registro calificado
-        2. Crear autoevaluacion
-        3. Subir evidencias 
-        4. Actualizar autoevaluacion
-        5. Asignar evaluador
-        6. Ver resultado de la autoevaluacion
-        7. Eliminar programa de autoevaluacion
-        8. Salir 
-        
+        2. Mostrar registros calificados
+        3. Asignar evaluador
+        4. Salir
         """)
 
         accion = input("¿Qué quieres hacer?: ")
@@ -102,7 +102,7 @@ class Acciones:
         hazEl = registrocalificado.acciones.Acciones()
 
         if accion == "1":
-            hazEl.mostrar(usuario)
+            hazEl.añadir(usuario)
             self.proximasAcciones(usuario)
 
         elif accion == "2":
@@ -110,35 +110,11 @@ class Acciones:
             self.proximasAcciones(usuario)
 
         elif accion == "3":
-            hazEl.mostrar(usuario)
+            hazEl.asignar(usuario)
             self.proximasAcciones(usuario)
 
         elif accion == "4":
-            hazEl.mostrar(usuario)
-            self.proximasAcciones(usuario)
-
-        elif accion == "5":
-            hazEl.mostrar(usuario)
-            self.proximasAcciones(usuario)
-
-        elif accion == "6":
-            hazEl.mostrar(usuario)
-            self.proximasAcciones(usuario)
-
-        elif accion == "7":
-            hazEl.mostrar(usuario)
-            self.proximasAcciones(usuario)
-
-        elif accion == "8":
-            hazEl.mostrar(usuario)
-            self.proximasAcciones(usuario)        
-
-        elif accion == "9":
-            hazEl.borrar(usuario)
-            self.proximasAcciones(usuario)
-
-        elif accion == "10":
-            print(f"OK {usuario[1]}, ¡hasta pronto!")
+            print(f"OK {usuario[2]}, ¡hasta pronto!")
             return
 
         else:
