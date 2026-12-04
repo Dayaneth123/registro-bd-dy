@@ -33,6 +33,12 @@ class Accion:
         ======================================================
                     ACCIONES DE ASEGURAMIENTO DE CALIDAD
         ======================================================
+        
+        1. Mostrar acciones
+        2. Crear acción
+        3. Actualizar acción
+        4. Borrar acción
+        5. Salir
         """)
 
     def borrar(self, usuario):
