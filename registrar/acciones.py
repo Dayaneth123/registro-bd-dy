@@ -55,13 +55,7 @@ class Acciones:
             usuario = modelo.Usuario(
                 '',
                 '',
-                email,
-                password,
-                None,
-                None,
-                None,
-                None,
-                None
+                email, password, None, None, None, None, None
             )
 
             login = usuario.identificar()
