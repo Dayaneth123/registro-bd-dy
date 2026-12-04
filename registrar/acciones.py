@@ -1,6 +1,8 @@
 import registrar.usuario as modelo
 #import evaluadores.acciones 
 import registrocalificado.acciones
+import  as acciones
+
 
 class Acciones:
 
@@ -147,6 +149,8 @@ class Acciones:
 
 
     def proximasAcciones(self, usuario):
+            hazEl = registrocalificado.acciones.Acciones()
+
             
             print("""
             ======================================================
@@ -162,8 +166,6 @@ class Acciones:
             """)
             
             accion = input("¿Qué quieres hacer?: ")
-            
-            hazEl = registrocalificado.acciones.Acciones()
             
             if accion == "1":
                 hazEl.mostrar(usuario)

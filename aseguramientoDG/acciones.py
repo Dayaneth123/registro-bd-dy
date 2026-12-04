@@ -1,5 +1,6 @@
-import aseguramientocalidad.acciones as acciones
+import aseguramientoDG.aseguramientodg as aseguramientodg
 import registrar.conexion as conexion
+import datetime
 
 connect = conexion.conectar()
 database = connect[0]
@@ -7,19 +8,29 @@ cursor = connect[1]
 
 
 class Accion:
-    def __init__(self, nombre, descripcion):
-        self.nombre = nombre
-        self.descripcion = descripcion
+    def __init__(self, idPrograma, nombrePrograma, duracion, modalidad, fechaRegistro, FechActivoEnEjecución, idArea_FK):
+        self.idPrograma = idPrograma
+        self.nombrePrograma = nombrePrograma
+        self.duracion = duracion
+        self.modalidad = modalidad
+        self.fechaRegistro = fechaRegistro
+        self.FechActivoEnEjecución = FechActivoEnEjecución
+        self.idArea_FK = idArea_FK
 
     def guardar(self):
         sql = """
-        INSERT INTO acciones(nombre, descripcion)
-        VALUES (%s, %s)
+        INSERT INTO acciones(idPrograma, nombrePrograma, duracion, modalidad, fechaRegistro, FechActivoEnEjecución, idArea_FK)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
         """
 
         accion_data = (
-            self.nombre,
-            self.descripcion
+            self.idPrograma,
+            self.nombrePrograma,
+            self.duracion,
+            self.modalidad,
+            self.fechaRegistro,
+            self.FechActivoEnEjecución,
+            self.idArea_FK
         )
 
     def mostrar(self, usuario):
