@@ -98,11 +98,8 @@ class Acciones:
         7. Ver programa de autoevaluacion
         8. Ver resultado de la autoevaluacion
         9. Eliminar programa de autoevaluacion
-        10. Salir
-        =======================================================  
+        10. Salir 
         
-        9. Eliminar programa de autoevaluacion
-        10. Salir
         """)
 
         accion = input("¿Qué quieres hacer?: ")
