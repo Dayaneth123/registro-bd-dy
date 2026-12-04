@@ -1,4 +1,4 @@
-import evaluadores.nota as modelo
+import evaluadores.evaluador as modelo
 
 class Acciones:
     def crear(self, usuario):
