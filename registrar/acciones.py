@@ -143,3 +143,46 @@ class Acciones:
         else:
             print("Esa acción no es válida.")
             self.proximasAcciones(usuario)
+
+
+
+
+    def proximasAcciones(self, usuario):
+            
+            print("""
+            ======================================================
+                        MENU DE REGISTRO
+            ======================================================
+            Acciones disponibles:
+            
+            1. Crear programas de formacion
+            2. Actualisar programas de formacion
+            3. listas programas de formacion
+            4. Salir 
+                    
+            """)
+            
+            accion = input("¿Qué quieres hacer?: ")
+            
+            hazEl = registrocalificado.acciones.Acciones()
+            
+            if accion == "1":
+                hazEl.mostrar(usuario)
+                self.proximasAcciones(usuario)
+            
+            elif accion == "2":
+                hazEl.mostrar(usuario)
+                self.proximasAcciones(usuario)
+            
+            elif accion == "3":
+                hazEl.mostrar(usuario)
+                self.proximasAcciones(usuario)
+            
+        
+            elif accion == "4":
+                print(f"OK {usuario[1]}, ¡hasta pronto!")
+                return
+            
+            else:
+                print("Esa acción no es válida.")
+                self.proximasAcciones(usuario)
