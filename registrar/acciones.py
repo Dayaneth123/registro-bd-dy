@@ -89,10 +89,9 @@ class Acciones:
         3. Subir evidencias 
         4. Actualizar autoevaluacion
         5. Asignar evaluador
-        7. Ver programa de autoevaluacion
-        8. Ver resultado de la autoevaluacion
-        9. Eliminar programa de autoevaluacion
-        10. Salir 
+        6. Ver resultado de la autoevaluacion
+        7. Eliminar programa de autoevaluacion
+        8. Salir 
         
         """)
 
