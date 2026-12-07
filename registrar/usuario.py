@@ -25,10 +25,8 @@ class Usuario:
 
     def registrar(self):
 
-        # Fecha actual
         fecha = datetime.datetime.now()
 
-        # Cifrar contraseña SHA-256 (como string hexadecimal)
         cifrado = hashlib.sha256()
         cifrado.update(self.contrasenaUsuario.encode('utf8'))
         contrasena = cifrado.hexdigest()
@@ -62,44 +60,39 @@ class Usuario:
         )
 
         try:
-
             cursor.execute(sql, usuario)
             database.commit()
-
             result = [cursor.rowcount, self]
-
         except Exception as e:
-
             print("Error al registrar usuario:", e)
             database.rollback()
-
             result = [0, self]
 
         return result
 
     def identificar(self):
 
-        # Cifrar contraseña
         cifrado = hashlib.sha256()
         cifrado.update(self.contrasenaUsuario.encode('utf8'))
-        contrasena = cifrado.hexdigest()
+        contrasena_sha = cifrado.hexdigest()
 
         sql = """
-        SELECT u.*, r.nombrerol
+        SELECT u.*, r.nombrerol, c.nombreCargo
         FROM usuarios u
-        INNER JOIN roles r ON r.idRol = u.idrol_FK
+        LEFT JOIN roles r ON r.idRol = u.idrol_FK
+        LEFT JOIN cargo c ON c.idcargo = u.idCargo_FK
         WHERE u.correoUsuario = %s
-        AND u.contrasenaUsuario = %s
+        AND (u.contrasenaUsuario = %s OR u.contrasenaUsuario = %s)
         AND u.estadoUsuario = 1
         """
 
         usuario = (
             self.correoUsuario,
-            contrasena
+            contrasena_sha,
+            self.contrasenaUsuario
         )
 
         cursor.execute(sql, usuario)
-
         result = cursor.fetchone()
 
         return result

@@ -1,76 +1,75 @@
 import aseguramientoDG.aseguramientodg as aseguramientodg
-import registrar.conexion as conexion
-#import datetime
-
-connect = conexion.conectar()
-database = connect[0]
-cursor = connect[1]
 
 
-class Accion:
-    def __init__(self, idPrograma, nombrePrograma, duracion, modalidad, fechaRegistro, FechActivoEnEjecución, idArea_FK):
-        self.idPrograma = idPrograma
-        self.nombrePrograma = nombrePrograma
-        self.duracion = duracion
-        self.modalidad = modalidad
-        self.fechaRegistro = fechaRegistro
-        self.FechActivoEnEjecución = FechActivoEnEjecución
-        self.idArea_FK = idArea_FK
+class AccionesAseguramientoDG:
 
-    def guardar(self):
-        sql = """
-        INSERT INTO acciones(idPrograma, nombrePrograma, duracion, modalidad, fechaRegistro, FechActivoEnEjecución, idArea_FK)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
-        """
+    def __init__(self):
+        self.programa = aseguramientodg.aseguramentocalidad()
 
-        accion_data = (
-            self.idPrograma,
-            self.nombrePrograma,
-            self.duracion,
-            self.modalidad,
-            self.fechaRegistro,
-            self.FechActivoEnEjecución,
-            self.idArea_FK
-        )
-
-    def mostrar(self, usuario):
-        sql = """
-        SELECT idAccion, nombre, descripcion
-        FROM acciones
-        """
-
-    def mostrarAcciones(self, usuario):
-        print("""
-        ======================================================
-                    
-        ======================================================
-        
-        1. Mostrar acciones
-        2. Crear acción
-        3. Actualizar acción
-        4. Borrar acción
-        5. Salir
-        """)
-
-    def borrar(self, usuario):
-        sql = """
-        DELETE FROM acciones
-        WHERE idAccion = %s
-        """
-        delete_id = input("Ingrese el ID de la acción que desea eliminar: ")     
+    def crear_programa(self, usuario):
+        print(f"\nOK {usuario[2]}!! Vamos a crear un programa de formación...")
 
         try:
-            cursor.execute(sql, (delete_id,))
-            database.commit()
+            idPrograma = int(input("ID del programa: "))
+            nombrePrograma = input("Nombre del programa: ")
+            duracion = input("Duración: ")
+            modalidad = input("Modalidad: ")
+            fechaRegistro = input("Fecha de registro (AAAA-MM-DD): ")
+            fechaActivo = input("Fecha activo en ejecución (AAAA-MM-DD): ")
+            idArea_FK = int(input("ID del área: "))
+        except ValueError:
+            print("\nDato numérico no válido.")
+            return
 
-            result = [cursor.rowcount, self]
+        programa = aseguramientodg.aseguramentocalidad(
+            idPrograma, nombrePrograma, duracion, modalidad,
+            fechaRegistro, fechaActivo, idArea_FK
+        )
+        guardar = programa.guardar()
 
-        except Exception as e:
-            print("Error al guardar la acción:", e)
-            database.rollback() 
+        if guardar[0] >= 1:
+            print("\nPrograma de formación creado correctamente.")
+        else:
+            print("\nNo se pudo crear el programa de formación.")
 
-            result = [0, self]
+    def actualizar_programa(self, usuario):
+        print(f"\nOK {usuario[2]}!! Vamos a actualizar un programa de formación...")
 
-        return result
+        try:
+            idPrograma = int(input("ID del programa a actualizar: "))
+            nombrePrograma = input("Nuevo nombre del programa: ")
+            duracion = input("Nueva duración: ")
+            modalidad = input("Nueva modalidad: ")
+            fechaRegistro = input("Nueva fecha de registro (AAAA-MM-DD): ")
+            fechaActivo = input("Nueva fecha activo en ejecución (AAAA-MM-DD): ")
+            idArea_FK = int(input("Nuevo ID del área: "))
+        except ValueError:
+            print("\nDato numérico no válido.")
+            return
 
-    
+        programa = aseguramientodg.aseguramentocalidad(
+            idPrograma, nombrePrograma, duracion, modalidad,
+            fechaRegistro, fechaActivo, idArea_FK
+        )
+        actualizado = programa.actualizar()
+
+        if actualizado[0] >= 1:
+            print("\nPrograma de formación actualizado correctamente.")
+        else:
+            print("\nNo se encontró el ID o no se pudo actualizar.")
+
+    def mostrar_programas(self, usuario):
+        print(f"\nVale {usuario[2]}!! Lista de programas de formación:")
+
+        programas = self.programa.listar()
+
+        if not programas:
+            print("\nNo hay programas registrados.")
+            return
+
+        for fila in programas:
+            print("\n******************************************")
+            print(f"ID: {fila[0]} | Programa: {fila[1]}")
+            print(f"Duración: {fila[2]} | Modalidad: {fila[3]}")
+            print(f"Registro: {fila[4]} | Activo: {fila[5]} | Área ID: {fila[6]}")
+            print("******************************************")

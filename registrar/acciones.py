@@ -1,6 +1,7 @@
 import registrar.usuario as modelo
+import evaluadores.acciones as accionesEvaluador
 import registrocalificado.acciones
-import aseguramientoDG as acciones
+import aseguramientoDG.acciones as accionesDG
 
 
 class Acciones:
@@ -13,14 +14,12 @@ class Acciones:
         email = input("¿Cuál es tu email?: ")
         password = input("Digita tu contraseña: ")
 
-        # Datos adicionales de la base de datos
         estadoUsuario = 1
         idrol_FK = int(input("Digita el ID del rol: "))
         idCentro_FK = int(input("Digita el ID del centro: "))
         idCargo_FK = int(input("Digita el ID del cargo: "))
         idAria_FK = int(input("Digita el ID del aria: "))
 
-        # Crear objeto usuario
         usuario = modelo.Usuario(
             nombre,
             apellidos,
@@ -52,7 +51,6 @@ class Acciones:
             email = input("¿Cuál es tu email?: ")
             password = input("Digita tu contraseña: ")
 
-            # Crear objeto para identificar al usuario
             usuario = modelo.Usuario(
                 '',
                 '',
@@ -62,15 +60,12 @@ class Acciones:
             login = usuario.identificar()
 
             if login:
-
                 print(
                     f"\nBienvenido {login[2]}, "
                     f"has ingresado correctamente "
                     f"el {login[1]}"
                 )
-
                 self.proximasAcciones(login)
-
             else:
                 print("\nLogin incorrecto!! Verifica tus datos.")
 
@@ -78,115 +73,142 @@ class Acciones:
             print(f"Error al iniciar sesión: {e}")
 
     def proximasAcciones(self, usuario):
-        rol_usuario = str(usuario[-1]).strip().lower()
+        # usuario[9] = idCargo_FK | usuario[-1] = nombreCargo
+        id_cargo = usuario[9] if len(usuario) > 9 else None
+        nombre_cargo = str(usuario[-1]).strip().lower() if usuario[-1] is not None else ""
 
-        if rol_usuario in ("aseguramiento de calidad", "aseguramiento de calidad dg"):
-            #hazElDG = aseguramientoDG.Accion()
-            hazElDG.mostrarAcciones(usuario)
+        if id_cargo == 6 or nombre_cargo == "evaluador":
+            self.proximasAccionesEvaluador(usuario)
+            return
+
+        if id_cargo == 5 or "aseguramiento de calidad dg" in nombre_cargo:
+            self.proximasAccionesDG(usuario)
             return
 
         print("""
         ======================================================
-                    REGIONEL DE CALIDAD
+                    MENU DE REGISTRO
         ======================================================
         Acciones disponibles:
 
         1. Añadir registro calificado
-        2. listar registros calificados
-        3. Crear autoevaluación
-        4. Mostar autoevaluación 
+        2. Crear autoevaluacion
+        3. Subir evidencias 
+        4. Actualizar autoevaluacion
         5. Asignar evaluador
-        6. listar evaluadores
-
-        7. Salir
+        6. Ver resultado de la autoevaluacion
+        7. Eliminar programa de autoevaluacion
+        8. Salir 
+        
         """)
 
         accion = input("¿Qué quieres hacer?: ")
-
-        hazElDG = registrocalificado.acciones.Acciones()
+        hazEl = registrocalificado.acciones.AccionesRegistroCalificado()
 
         if accion == "1":
-            hazElDG.añadir(usuario)
+            hazEl.anadir_registro(usuario)
             self.proximasAcciones(usuario)
-
         elif accion == "2":
-            hazElDG.listar(usuario)
+            hazEl.crear_autoevaluacion(usuario)
             self.proximasAcciones(usuario)
-
         elif accion == "3":
-            hazElDG.crear(usuario)
+            hazEl.subir_evidencias(usuario)
             self.proximasAcciones(usuario)
-
         elif accion == "4":
-            hazElDG.mostrar(usuario)
+            hazEl.actualizar_autoevaluacion(usuario)
             self.proximasAcciones(usuario)
-
         elif accion == "5":
-            hazElDG.asignar(usuario)
+            hazEl.asignar_evaluador(usuario)
             self.proximasAcciones(usuario)
-
         elif accion == "6":
-            hazElDG.listar(usuario)
+            hazEl.ver_resultados(usuario)
             self.proximasAcciones(usuario)
-
         elif accion == "7":
+            hazEl.eliminar_autoevaluacion(usuario)
+            self.proximasAcciones(usuario)
+        elif accion == "8":
             print(f"OK {usuario[2]}, ¡hasta pronto!")
             return
-
         else:
             print("Esa acción no es válida.")
             self.proximasAcciones(usuario)
 
+    def proximasAccionesDG(self, usuario):
+        id_cargo = usuario[9] if len(usuario) > 9 else None
+        nombre_cargo = str(usuario[-1]).strip().lower() if usuario[-1] is not None else ""
 
+        if id_cargo != 5 and "aseguramiento de calidad dg" not in nombre_cargo:
+            print("\nAcceso denegado: este menú es exclusivo para Aseguramiento DG.")
+            return
 
+        hazEl = accionesDG.AccionesAseguramientoDG()
 
-    def proximasAcciones(self, usuario):
-            hazElDG = registrocalificado.acciones.Acciones()
+        print("""
+        ======================================================
+                MENU ASEGURAMIENTO DE CALIDAD DG
+        ======================================================
+        Acciones disponibles:
 
-            
-            print("""
-            ======================================================
-                    ASEGURAMIENTO DE CALIDAD GENERAL 
-            ======================================================
-            Acciones disponibles:
-            
-            1. Crear programas de formacion
-            2. Actualizar programas de formacion
-            3. Listar programas de formacion
-            4. Borrar programas de formacion
-            5. Crear acciones de aseguramiento de calidad
-            6. Salir 
-                    
-            """)
-            
-            accion = input("¿Qué quieres hacer?: ")
-            
-            if accion == "1":
-                hazElDG.crear(usuario)
-                self.proximasAcciones(usuario)
-            
-            elif accion == "2":
-                hazElDG.actualizar(usuario)
-                self.proximasAcciones(usuario)
-            
-            elif accion == "3":
-                hazElDG.listar(usuario)
-                self.proximasAcciones(usuario)
+        1. Crear programas de formacion
+        2. Actualisar programas de formacion
+        3. listas programas de formacion
+        4. Salir
+        """)
 
-            elif accion == "4":
-                hazElDG.borrar(usuario)
-                self.proximasAcciones(usuario)
+        accion = input("¿Qué quieres hacer?: ")
 
+        if accion == "1":
+            hazEl.crear_programa(usuario)
+            self.proximasAccionesDG(usuario)
+        elif accion == "2":
+            hazEl.actualizar_programa(usuario)
+            self.proximasAccionesDG(usuario)
+        elif accion == "3":
+            hazEl.mostrar_programas(usuario)
+            self.proximasAccionesDG(usuario)
+        elif accion == "4":
+            print(f"OK {usuario[2]}, ¡hasta pronto!")
+            return
+        else:
+            print("Esa acción no es válida.")
+            self.proximasAccionesDG(usuario)
 
-            elif accion == "5":
-                hazElDG.mostrarAcciones(usuario)
-                self.proximasAcciones(usuario)
-            
-        
-            elif accion == "6":
-                print(f"OK {usuario[1]}, ¡hasta pronto!")
-                return
-            
-            else:
-                print("Esa acción no es válida.")
-                self.proximasAcciones(usuario)
+    def proximasAccionesEvaluador(self, usuario):
+        id_cargo = usuario[9] if len(usuario) > 9 else None
+        nombre_cargo = str(usuario[-1]).strip().lower() if usuario[-1] is not None else ""
+
+        if id_cargo != 6 and nombre_cargo != "evaluador":
+            print("\nAcceso denegado: este menú es exclusivo para usuarios con cargo Evaluador.")
+            return
+
+        hazEl = accionesEvaluador.AccionesEvaluador()
+
+        print("""
+        ======================================================
+                    MENU DE EVALUADOR
+        ======================================================
+        Acciones disponibles:
+
+            1 ver autoevaluacion 
+            2 subir evidencia 
+            3 mostrar resultado 
+            4 salir
+        """)
+
+        accion = input("¿Qué quieres hacer?: ")
+
+        if accion == "1":
+            hazEl.mirar_evidencias(usuario)
+            self.proximasAccionesEvaluador(usuario)
+        elif accion == "2":
+            hazEl.realizar_evidencia(usuario)
+            self.proximasAccionesEvaluador(usuario)
+        elif accion == "3":
+            hazEl.mostrar_resultado(usuario)
+            self.proximasAccionesEvaluador(usuario)
+        elif accion == "4":
+            print(f"OK {usuario[2]}, ¡hasta pronto!")
+            return
+        else:
+            print("Esa acción no es válida.")
+            self.proximasAccionesEvaluador(usuario)

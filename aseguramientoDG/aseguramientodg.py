@@ -4,8 +4,10 @@ connect = conexion.conectar()
 database = connect[0]
 cursor = connect[1]
 
+
 class aseguramentocalidad:
-    def __init__(self, idPrograma, nombrePrograma, duracion, modalidad, fechaRegistro, FechActivoEnEjecución, idArea_FK):
+    def __init__(self, idPrograma=None, nombrePrograma="", duracion="", modalidad="",
+                 fechaRegistro=None, FechActivoEnEjecución=None, idArea_FK=None):
         self.idPrograma = idPrograma
         self.nombrePrograma = nombrePrograma
         self.duracion = duracion
@@ -16,7 +18,7 @@ class aseguramentocalidad:
 
     def guardar(self):
         sql = """
-        INSERT INTO aseguramentocalidad(
+        INSERT INTO programas_formacion(
             idPrograma,
             nombrePrograma,
             duracion,
@@ -46,4 +48,53 @@ class aseguramentocalidad:
 
         except Exception as e:
             print("Error al guardar el aseguramiento de calidad:", e)
-            database.rollback() 
+            database.rollback()
+
+            result = [0, self]
+
+        return result
+
+    def actualizar(self):
+        sql = """
+        UPDATE programas_formacion
+        SET nombrePrograma = %s,
+            duracion = %s,
+            modalidad = %s,
+            fechaRegistro = %s,
+            FechActivoEnEjecución = %s,
+            idArea_FK = %s
+        WHERE idPrograma = %s
+        """
+
+        datos = (
+            self.nombrePrograma,
+            self.duracion,
+            self.modalidad,
+            self.fechaRegistro,
+            self.FechActivoEnEjecución,
+            self.idArea_FK,
+            self.idPrograma
+        )
+
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+
+            result = [cursor.rowcount, self]
+
+        except Exception as e:
+            print("Error al actualizar el programa de formación:", e)
+            database.rollback()
+
+            result = [0, self]
+
+        return result
+
+    def listar(self):
+        sql = """
+        SELECT idPrograma, nombrePrograma, duracion, modalidad,
+               fechaRegistro, FechActivoEnEjecución, idArea_FK
+        FROM programas_formacion
+        """
+        cursor.execute(sql)
+        return cursor.fetchall()

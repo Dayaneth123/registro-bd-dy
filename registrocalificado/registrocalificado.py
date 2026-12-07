@@ -1,3 +1,4 @@
+import datetime
 import registrar.conexion as conexion
 
 connect = conexion.conectar()
@@ -7,7 +8,7 @@ cursor = connect[1]
 
 class RegistroCalificado:
 
-    def __init__(self, fechaExpedicion="", añosVigente=0,
+    def __init__(self, fechaExpedicion=None, añosVigente=7,
                  idPrograma_FK=None, idCentro_FK=None):
 
         self.fechaExpedicion = fechaExpedicion
@@ -15,23 +16,34 @@ class RegistroCalificado:
         self.idPrograma_FK = idPrograma_FK
         self.idCentro_FK = idCentro_FK
 
+    def sumar_anios(self, fecha, anios):
+        try:
+            return fecha.replace(year=fecha.year + anios)
+        except ValueError:
+            # Manejo de 29 de febrero en años no bisiestos
+            return fecha.replace(month=2, day=28, year=fecha.year + anios)
+
     def guardar(self):
 
-        # La tabla registro_calificado no tiene autoincremento,
-        # por eso se calcula el siguiente idRegistro.
+        fecha_final = self.sumar_anios(self.fechaExpedicion, self.añosVigente)
+
         sql = """
         INSERT INTO registro_calificado(
             idRegistro,
             fechaExpedicion,
             fechaVencimento,
-            `añosVigente`,
+            fechaRenovacion,
+            autoevaluacionInicio,
+            autoevaluacionFinal,
             estado,
             idPrograma_FK,
             idCentro_FK
         )
         SELECT IFNULL(MAX(idRegistro), 0) + 1,
                %s,
-               DATE_ADD(%s, INTERVAL %s YEAR),
+               %s,
+               %s,
+               %s,
                %s,
                'activo',
                %s,
@@ -41,9 +53,10 @@ class RegistroCalificado:
 
         registro = (
             self.fechaExpedicion,
-            self.fechaExpedicion,
-            self.añosVigente,
-            self.añosVigente,
+            fecha_final,
+            self.sumar_anios(fecha_final, -1),
+            self.sumar_anios(self.fechaExpedicion, 2),
+            self.sumar_anios(self.fechaExpedicion, 5),
             self.idPrograma_FK,
             self.idCentro_FK
         )
@@ -51,13 +64,10 @@ class RegistroCalificado:
         try:
             cursor.execute(sql, registro)
             database.commit()
-
             result = [cursor.rowcount, self]
-
         except Exception as e:
             print("Error al guardar el registro calificado:", e)
             database.rollback()
-
             result = [0, self]
 
         return result
@@ -78,18 +88,25 @@ class RegistroCalificado:
         """
 
         cursor.execute(sql)
-        result = cursor.fetchall()
-
-        return result
+        return cursor.fetchall()
 
     def listarProgramas(self):
 
         sql = "SELECT idPrograma, nombrePrograma FROM programas_formacion"
-
         cursor.execute(sql)
-        result = cursor.fetchall()
+        return cursor.fetchall()
 
-        return result
+    def listarCondiciones(self):
+
+        sql = "SELECT idCondicion, nombre FROM condiciones"
+        cursor.execute(sql)
+        return cursor.fetchall()
+
+    def listarEvidencias(self):
+
+        sql = "SELECT idEvidencia, nombre_archivo, idCondicion_FK, idPrograma_FK FROM evidencias"
+        cursor.execute(sql)
+        return cursor.fetchall()
 
     def listarEvaluadores(self):
 
@@ -101,19 +118,15 @@ class RegistroCalificado:
         FROM usuarios u
         INNER JOIN roles r
             ON r.idRol = u.idrol_FK
-        WHERE r.nombrerol = 'Aseguramiento de Calidad'
+        WHERE r.nombrerol IN ('Aseguramiento de Calidad', 'Aseguramiento de Calidad DG')
         AND u.estadoUsuario = 1
         """
 
         cursor.execute(sql)
-        result = cursor.fetchall()
-
-        return result
+        return cursor.fetchall()
 
     def asignar(self, registro, evaluador):
 
-        # registro  = fila de listar()
-        # evaluador = fila de listarEvaluadores()
         sql = """
         INSERT INTO aseguramiento_calidad(
             nombreAseguramiento,
@@ -139,13 +152,153 @@ class RegistroCalificado:
         try:
             cursor.execute(sql, asignacion)
             database.commit()
-
             result = [cursor.rowcount, self]
-
         except Exception as e:
             print("Error al asignar el evaluador:", e)
             database.rollback()
-
             result = [0, self]
 
         return result
+
+    def subirEvidencia(self, nombre_archivo, ruta_archivo, tipo_archivo,
+                       idCondicion_FK, idUsuario_FK, idPrograma_FK, idCentro_FK):
+
+        sql = """
+        INSERT INTO evidencias(
+            nombre_archivo,
+            ruta_archivo,
+            tipo_archivo,
+            fecha_carga,
+            idCondicion_FK,
+            idUsuario_FK,
+            idPrograma_FK,
+            idCentro_FK
+        )
+        VALUES (%s, %s, %s, CURDATE(), %s, %s, %s, %s)
+        """
+
+        datos = (
+            nombre_archivo,
+            ruta_archivo,
+            tipo_archivo,
+            idCondicion_FK,
+            idUsuario_FK,
+            idPrograma_FK,
+            idCentro_FK
+        )
+
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+            return [cursor.rowcount, self]
+        except Exception as e:
+            print("Error al subir la evidencia:", e)
+            database.rollback()
+            return [0, self]
+
+    def crearAutoevaluacion(self, idCondicion_FK, idEvidencia_FK, idPrograma_FK,
+                            idusuario_FK1, idusuario_FK2, idusuario_FK3,
+                            nota1, nota2, nota3, idRegistro_FK):
+
+        notas = [n for n in (nota1, nota2, nota3) if n is not None]
+        valortotal = round(sum(notas) / len(notas), 2) if notas else 0
+
+        sql = """
+        INSERT INTO autoevaluacion(
+            idCondicion_FK,
+            idEvidencia_FK,
+            idPrograma_FK,
+            idusuario_FK1,
+            idusuario_FK2,
+            idusuario_FK3,
+            nota1,
+            nota2,
+            nota3,
+            valortotal,
+            idRegistro_FK
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+
+        datos = (
+            idCondicion_FK,
+            idEvidencia_FK,
+            idPrograma_FK,
+            idusuario_FK1,
+            idusuario_FK2,
+            idusuario_FK3,
+            nota1,
+            nota2,
+            nota3,
+            valortotal,
+            idRegistro_FK
+        )
+
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+            return [cursor.rowcount, self]
+        except Exception as e:
+            print("Error al crear la autoevaluación:", e)
+            database.rollback()
+            return [0, self]
+
+    def listarAutoevaluaciones(self):
+
+        sql = """
+        SELECT a.idAutoevaluacion,
+               p.nombrePrograma,
+               c.nombre,
+               e.nombre_archivo,
+               a.nota1,
+               a.nota2,
+               a.nota3,
+               a.valortotal,
+               a.idPrograma_FK,
+               a.idRegistro_FK
+        FROM autoevaluacion a
+        INNER JOIN programas_formacion p ON p.idPrograma = a.idPrograma_FK
+        INNER JOIN condiciones c ON c.idCondicion = a.idCondicion_FK
+        INNER JOIN evidencias e ON e.idEvidencia = a.idEvidencia_FK
+        """
+
+        cursor.execute(sql)
+        return cursor.fetchall()
+
+    def actualizarAutoevaluacion(self, idAutoevaluacion, nota1, nota2, nota3):
+
+        notas = [n for n in (nota1, nota2, nota3) if n is not None]
+        valortotal = round(sum(notas) / len(notas), 2) if notas else 0
+
+        sql = """
+        UPDATE autoevaluacion
+        SET nota1 = %s,
+            nota2 = %s,
+            nota3 = %s,
+            valortotal = %s
+        WHERE idAutoevaluacion = %s
+        """
+
+        datos = (nota1, nota2, nota3, valortotal, idAutoevaluacion)
+
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+            return [cursor.rowcount, self]
+        except Exception as e:
+            print("Error al actualizar la autoevaluación:", e)
+            database.rollback()
+            return [0, self]
+
+    def eliminarAutoevaluacion(self, idAutoevaluacion):
+
+        sql = "DELETE FROM autoevaluacion WHERE idAutoevaluacion = %s"
+
+        try:
+            cursor.execute(sql, (idAutoevaluacion,))
+            database.commit()
+            return [cursor.rowcount, self]
+        except Exception as e:
+            print("Error al eliminar la autoevaluación:", e)
+            database.rollback()
+            return [0, self]
