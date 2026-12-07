@@ -1,6 +1,6 @@
 import aseguramientoDG.aseguramientodg as aseguramientodg
 import registrar.conexion as conexion
-import datetime
+#import datetime
 
 connect = conexion.conectar()
 database = connect[0]
@@ -42,7 +42,7 @@ class Accion:
     def mostrarAcciones(self, usuario):
         print("""
         ======================================================
-                    ACCIONES DE ASEGURAMIENTO DE CALIDAD
+                    
         ======================================================
         
         1. Mostrar acciones
