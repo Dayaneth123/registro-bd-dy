@@ -220,37 +220,6 @@ class RegistroCalificado:
         cursor.execute(sql)
         return cursor.fetchall()
 
-    def crearAutoevaluacion(self, idCondicion_FK, idPrograma_FK, idItem_FK,
-                            idusuario_FK1, idRegistro_FK):
-
-        sql = """
-        INSERT INTO autoevaluacion(
-            idCondicion_FK,
-            idPrograma_FK,
-            idItem_FK,
-            idusuario_FK1,
-            idRegistro_FK
-        )
-        VALUES (%s, %s, %s, %s, %s)
-        """
-
-        datos = (
-            idCondicion_FK,
-            idPrograma_FK,
-            idItem_FK,
-            idusuario_FK1,
-            idRegistro_FK
-        )
-
-        try:
-            cursor.execute(sql, datos)
-            database.commit()
-            return [cursor.rowcount, self]
-        except Exception as e:
-            print("Error al crear la autoevaluación:", e)
-            database.rollback()
-            return [0, self]
-
     def listarAutoevaluaciones(self):
 
         sql = """

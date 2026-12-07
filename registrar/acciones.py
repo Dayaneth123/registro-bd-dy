@@ -1,6 +1,7 @@
 import registrar.usuario as modelo
 import evaluadores.acciones as accionesEvaluador
 import registrocalificado.acciones
+import autoevaluacion.acciones as accionesAutoevaluacion
 import aseguramientoDG.acciones as accionesDG
 
 
@@ -125,7 +126,7 @@ class Acciones:
             hazEl.anadir_registro(usuario)
             self.proximasAcciones(usuario)
         elif accion == "2":
-            hazEl.crear_autoevaluacion(usuario)
+            accionesAutoevaluacion.AccionesAutoevaluacion().crear()
             self.proximasAcciones(usuario)
         elif accion == "3":
             hazEl.subir_evidencias(usuario)
@@ -137,7 +138,7 @@ class Acciones:
             hazEl.asignar_evaluador(usuario)
             self.proximasAcciones(usuario)
         elif accion == "6":
-            hazEl.ver_resultados(usuario)
+            accionesAutoevaluacion.AccionesAutoevaluacion().mostrar()
             self.proximasAcciones(usuario)
         elif accion == "7":
             hazEl.eliminar_autoevaluacion(usuario)
