@@ -1,6 +1,6 @@
 import registrar.usuario as modelo
 import registrocalificado.acciones
-import  as acciones
+import aseguramientoDG as acciones
 
 
 class Acciones:
@@ -81,39 +81,55 @@ class Acciones:
         rol_usuario = str(usuario[-1]).strip().lower()
 
         if rol_usuario in ("aseguramiento de calidad", "aseguramiento de calidad dg"):
-            hazElDG = accionesDG.Accion()
+            #hazElDG = aseguramientoDG.Accion()
             hazElDG.mostrarAcciones(usuario)
             return
 
         print("""
         ======================================================
-                    MENU DE REGISTRO
+                    REGIONEL DE CALIDAD
         ======================================================
         Acciones disponibles:
 
         1. Añadir registro calificado
-        2. Mostrar registros calificados
-        3. Asignar evaluador
-        4. Salir
+        2. listar registros calificados
+        3. Crear autoevaluación
+        4. Mostar autoevaluación 
+        5. Asignar evaluador
+        6. listar evaluadores
+
+        7. Salir
         """)
 
         accion = input("¿Qué quieres hacer?: ")
 
-        hazEl = registrocalificado.acciones.Acciones()
+        hazElDG = registrocalificado.acciones.Acciones()
 
         if accion == "1":
-            hazEl.añadir(usuario)
+            hazElDG.añadir(usuario)
             self.proximasAcciones(usuario)
 
         elif accion == "2":
-            hazEl.mostrar(usuario)
+            hazElDG.listar(usuario)
             self.proximasAcciones(usuario)
 
         elif accion == "3":
-            hazEl.asignar(usuario)
+            hazElDG.crear(usuario)
             self.proximasAcciones(usuario)
 
         elif accion == "4":
+            hazElDG.mostrar(usuario)
+            self.proximasAcciones(usuario)
+
+        elif accion == "5":
+            hazElDG.asignar(usuario)
+            self.proximasAcciones(usuario)
+
+        elif accion == "6":
+            hazElDG.listar(usuario)
+            self.proximasAcciones(usuario)
+
+        elif accion == "7":
             print(f"OK {usuario[2]}, ¡hasta pronto!")
             return
 
@@ -125,38 +141,49 @@ class Acciones:
 
 
     def proximasAcciones(self, usuario):
-            hazEl = registrocalificado.acciones.Acciones()
+            hazElDG = registrocalificado.acciones.Acciones()
 
             
             print("""
             ======================================================
-                        MENU DE REGISTRO
+                    ASEGURAMIENTO DE CALIDAD GENERAL 
             ======================================================
             Acciones disponibles:
             
             1. Crear programas de formacion
-            2. Actualisar programas de formacion
-            3. listas programas de formacion
-            4. Salir 
+            2. Actualizar programas de formacion
+            3. Listar programas de formacion
+            4. Borrar programas de formacion
+            5. Crear acciones de aseguramiento de calidad
+            6. Salir 
                     
             """)
             
             accion = input("¿Qué quieres hacer?: ")
             
             if accion == "1":
-                hazEl.mostrar(usuario)
+                hazElDG.crear(usuario)
                 self.proximasAcciones(usuario)
             
             elif accion == "2":
-                hazEl.mostrar(usuario)
+                hazElDG.actualizar(usuario)
                 self.proximasAcciones(usuario)
             
             elif accion == "3":
-                hazEl.mostrar(usuario)
+                hazElDG.listar(usuario)
+                self.proximasAcciones(usuario)
+
+            elif accion == "4":
+                hazElDG.borrar(usuario)
+                self.proximasAcciones(usuario)
+
+
+            elif accion == "5":
+                hazElDG.mostrarAcciones(usuario)
                 self.proximasAcciones(usuario)
             
         
-            elif accion == "4":
+            elif accion == "6":
                 print(f"OK {usuario[1]}, ¡hasta pronto!")
                 return
             
