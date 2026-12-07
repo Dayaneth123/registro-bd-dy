@@ -15,10 +15,14 @@ class Acciones:
         password = input("Digita tu contraseña: ")
 
         estadoUsuario = 1
-        idrol_FK = int(input("Digita el ID del rol: "))
-        idCentro_FK = int(input("Digita el ID del centro: "))
-        idCargo_FK = int(input("Digita el ID del cargo: "))
-        idAria_FK = int(input("Digita el ID del aria: "))
+        try:
+            idrol_FK = int(input("Digita el ID del rol: "))
+            idCentro_FK = int(input("Digita el ID del centro: "))
+            idCargo_FK = int(input("Digita el ID del cargo: "))
+            idAria_FK = int(input("Digita el ID del aria: "))
+        except ValueError:
+            print("\nLos ID deben ser números. No te has registrado.")
+            return
 
         usuario = modelo.Usuario(
             nombre,
@@ -83,6 +87,12 @@ class Acciones:
 
         if id_cargo == 5 or "aseguramiento de calidad dg" in nombre_cargo:
             self.proximasAccionesDG(usuario)
+            return
+
+        # usuario[-2] = nombrerol: solo Aseguramiento de Calidad entra a este menú
+        nombre_rol = str(usuario[-2]).strip().lower() if usuario[-2] is not None else ""
+        if nombre_rol != "aseguramiento de calidad":
+            print("\nAcceso denegado: este menú es exclusivo para el rol Aseguramiento de Calidad.")
             return
 
         print("""
@@ -189,7 +199,7 @@ class Acciones:
         ======================================================
         Acciones disponibles:
 
-            1 ver autoevaluacion 
+            1 ver evidencias 
             2 subir evidencia 
             3 mostrar resultado 
             4 salir
