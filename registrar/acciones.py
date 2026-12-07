@@ -89,10 +89,16 @@ class Acciones:
             self.proximasAccionesDG(usuario)
             return
 
-        # usuario[-2] = nombrerol: solo Aseguramiento de Calidad entra a este menú
+        # Solo Aseguramiento de Calidad entra a este menú: por rol (usuario[-2])
+        # o por cargo (id 3 "ASEGURAMETO")
         nombre_rol = str(usuario[-2]).strip().lower() if usuario[-2] is not None else ""
-        if nombre_rol != "aseguramiento de calidad":
-            print("\nAcceso denegado: este menú es exclusivo para el rol Aseguramiento de Calidad.")
+        es_aseguramiento = (
+            nombre_rol == "aseguramiento de calidad"
+            or id_cargo == 3
+            or nombre_cargo.startswith("asegura")
+        )
+        if not es_aseguramiento:
+            print("\nAcceso denegado: este menú es exclusivo para Aseguramiento de Calidad.")
             return
 
         print("""
@@ -199,7 +205,7 @@ class Acciones:
         ======================================================
         Acciones disponibles:
 
-            1 ver evidencias 
+            1 ver mis autoevaluaciones 
             2 subir evidencia 
             3 mostrar resultado 
             4 salir
@@ -208,7 +214,7 @@ class Acciones:
         accion = input("¿Qué quieres hacer?: ")
 
         if accion == "1":
-            hazEl.mirar_evidencias(usuario)
+            hazEl.ver_mis_autoevaluaciones(usuario)
             self.proximasAccionesEvaluador(usuario)
         elif accion == "2":
             hazEl.realizar_evidencia(usuario)

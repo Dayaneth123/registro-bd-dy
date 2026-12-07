@@ -96,6 +96,51 @@ class AccionesEvaluador:
             database.rollback()
             print(f"\nError al guardar evaluación: {e}")
 
+    def verMisAutoevaluaciones(self, usuario):
+        sql = """
+        SELECT a.idAutoevaluacion,
+               p.nombrePrograma,
+               c.nombre AS condicion,
+               i.item,
+               e.nombre_archivo,
+               a.nota1,
+               a.nota2,
+               a.nota3,
+               a.valortotal
+        FROM autoevaluacion a
+        INNER JOIN programas_formacion p ON p.idPrograma = a.idPrograma_FK
+        INNER JOIN condiciones c ON c.idCondicion = a.idCondicion_FK
+        LEFT JOIN items i ON i.idItem = a.idItem_FK
+        LEFT JOIN evidencias e ON e.idEvidencia = a.idEvidencia_FK
+        WHERE a.idusuario_FK1 = %s
+           OR a.idusuario_FK2 = %s
+           OR a.idusuario_FK3 = %s
+        ORDER BY a.idAutoevaluacion
+        """
+        try:
+            cursor.execute(sql, (usuario[0], usuario[0], usuario[0]))
+            filas = cursor.fetchall()
+        except Exception as e:
+            print(f"\nError al consultar tus autoevaluaciones: {e}")
+            return
+
+        if not filas:
+            print("\nNo tienes autoevaluaciones asignadas.")
+            return
+
+        print("\n=== MIS AUTOEVALUACIONES ASIGNADAS ===")
+        for f in filas:
+            item = " ".join(str(f[3]).split()) if f[3] else "Sin ítem"
+            print("\n******************************************")
+            print(f"ID Autoevaluación: {f[0]}")
+            print(f"Programa:  {f[1]}")
+            print(f"Condición: {f[2]}")
+            print(f"Ítem:      {item}")
+            print(f"Evidencia: {f[4] if f[4] else 'Sin evidencia'}")
+            print(f"Notas: N1={self._nota(f[5])} | N2={self._nota(f[6])} | N3={self._nota(f[7])}")
+            print(f"Total: {self._nota(f[8])}")
+            print("******************************************")
+
     def verAutoevaluaciones(self, usuario):
         sql = """
         SELECT a.idAutoevaluacion,
@@ -105,11 +150,15 @@ class AccionesEvaluador:
                a.nota1,
                a.nota2,
                a.nota3,
-               a.valortotal
+               a.valortotal,
+               i.item,
+               CONCAT(u.nombreUsuario, ' ', u.apellidoUsuario)
         FROM autoevaluacion a
         INNER JOIN programas_formacion p ON p.idPrograma = a.idPrograma_FK
         INNER JOIN condiciones c ON c.idCondicion = a.idCondicion_FK
         LEFT JOIN evidencias e ON e.idEvidencia = a.idEvidencia_FK
+        LEFT JOIN items i ON i.idItem = a.idItem_FK
+        LEFT JOIN usuarios u ON u.idUsuario = a.idusuario_FK1
         ORDER BY a.idAutoevaluacion
         """
         try:
@@ -129,6 +178,8 @@ class AccionesEvaluador:
             print(f"ID Autoevaluación: {f[0]}")
             print(f"Programa:  {f[1]}")
             print(f"Condición: {f[2]}")
+            print(f"Ítem:      {' '.join(str(f[8]).split()) if f[8] else 'Sin ítem'}")
+            print(f"Evalúa:    {f[9] if f[9] else 'Sin asignar'}")
             print(f"Evidencia: {f[3] if f[3] else 'Sin evidencia'}")
             print(f"Notas: N1={self._nota(f[4])} | N2={self._nota(f[5])} | N3={self._nota(f[6])}")
             print(f"Total: {self._nota(f[7])}")

@@ -6,6 +6,10 @@ class AccionesEvaluador:
     def __init__(self):
         self.evaluador = evaluador.AccionesEvaluador()
 
+    def ver_mis_autoevaluaciones(self, usuario):
+        print("Mostrando tus autoevaluaciones asignadas...")
+        self.evaluador.verMisAutoevaluaciones(usuario)
+
     def mirar_evidencias(self, usuario=None):
         print("Mostrando las evidencias...")
         self.evaluador.verEvidencias(usuario)

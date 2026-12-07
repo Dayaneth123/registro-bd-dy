@@ -1,55 +1,51 @@
-import autoevaluacion.acciones as modelo
+from registrar import conexion
 
-connection = modelo.Conexion()
-dataBase = connection.conectar()
-cursor = dataBase.cursor()
+connect = conexion.conectar()
+database = connect[0]
+cursor = connect[1]
+
 
 class Autoevaluacion:
-    
-    def __init__(self, idAutoevaluacion=None, nombreAutoevaluacion="", fechaRegistro=None,
-                 fechaInicio=None, fechaFin=None, idPrograma_FK=None, idUsuario_FK=None):
-        self.idAutoevaluacion = idAutoevaluacion
-        self.nombreAutoevaluacion = nombreAutoevaluacion
-        self.fechaRegistro = fechaRegistro
-        self.fechaInicio = fechaInicio
-        self.fechaFin = fechaFin
-        self.idPrograma_FK = idPrograma_FK
-        self.idUsuario_FK = idUsuario_FK
 
-    def guardar(self):
+    def __init__(self, idCondicion_FK, idPrograma_FK, idItem_FK,
+                 idusuario_FK1, idRegistro_FK=None):
+
+        self.idAutoevaluacion = None
+        self.idCondicion_FK = idCondicion_FK
+        self.idPrograma_FK = idPrograma_FK
+        self.idItem_FK = idItem_FK
+        self.idusuario_FK1 = idusuario_FK1
+        self.idRegistro_FK = idRegistro_FK
+
+    def registrar(self):
+
         sql = """
-        INSERT INTO autoevaluaciones(
-            idAutoevaluacion,
-            nombreAutoevaluacion,
-            fechaRegistro,
-            fechaInicio,
-            fechaFin,
+        INSERT INTO autoevaluacion(
+            idCondicion_FK,
             idPrograma_FK,
-            idUsuario_FK
+            idItem_FK,
+            idusuario_FK1,
+            idRegistro_FK
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s)
         """
 
-        autoevaluacion_data = (
-            self.idAutoevaluacion,
-            self.nombreAutoevaluacion,
-            self.fechaRegistro,
-            self.fechaInicio,
-            self.fechaFin,
+        datos = (
+            self.idCondicion_FK,
             self.idPrograma_FK,
-            self.idUsuario_FK
+            self.idItem_FK,
+            self.idusuario_FK1,
+            self.idRegistro_FK
         )
 
         try:
-            cursor.execute(sql, autoevaluacion_data)
-            dataBase.commit()
-
+            cursor.execute(sql, datos)
+            database.commit()
+            self.idAutoevaluacion = cursor.lastrowid
             result = [cursor.rowcount, self]
-
         except Exception as e:
-            print("Error al guardar la autoevaluación:", e)
-            dataBase.rollback()
-
+            print("Error al registrar la autoevaluación:", e)
+            database.rollback()
             result = [0, self]
 
         return result

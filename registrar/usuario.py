@@ -82,14 +82,13 @@ class Usuario:
         LEFT JOIN roles r ON r.idRol = u.idrol_FK
         LEFT JOIN cargo c ON c.idcargo = u.idCargo_FK
         WHERE u.correoUsuario = %s
-        AND (u.contrasenaUsuario = %s OR u.contrasenaUsuario = %s)
+        AND u.contrasenaUsuario = %s
         AND u.estadoUsuario = 1
         """
 
         usuario = (
             self.correoUsuario,
-            contrasena_sha,
-            self.contrasenaUsuario
+            contrasena_sha
         )
 
         cursor.execute(sql, usuario)

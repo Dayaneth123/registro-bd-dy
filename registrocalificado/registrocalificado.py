@@ -196,41 +196,49 @@ class RegistroCalificado:
             database.rollback()
             return [0, self]
 
-    def crearAutoevaluacion(self, idCondicion_FK, idEvidencia_FK, idPrograma_FK,
-                            idusuario_FK1, idusuario_FK2, idusuario_FK3,
-                            nota1, nota2, nota3, idRegistro_FK):
+    def listarItems(self, idCondicion):
 
-        notas = [n for n in (nota1, nota2, nota3) if n is not None]
-        valortotal = round(sum(notas) / len(notas), 2) if notas else 0
+        sql = """
+        SELECT idItem, item
+        FROM items
+        WHERE idCondicion_FK = %s
+        ORDER BY idItem
+        """
+
+        cursor.execute(sql, (idCondicion,))
+        return cursor.fetchall()
+
+    def listarUsuarios(self):
+
+        sql = """
+        SELECT idUsuario, nombreUsuario, apellidoUsuario, correoUsuario
+        FROM usuarios
+        WHERE estadoUsuario = 1
+        ORDER BY nombreUsuario
+        """
+
+        cursor.execute(sql)
+        return cursor.fetchall()
+
+    def crearAutoevaluacion(self, idCondicion_FK, idPrograma_FK, idItem_FK,
+                            idusuario_FK1, idRegistro_FK):
 
         sql = """
         INSERT INTO autoevaluacion(
             idCondicion_FK,
-            idEvidencia_FK,
             idPrograma_FK,
+            idItem_FK,
             idusuario_FK1,
-            idusuario_FK2,
-            idusuario_FK3,
-            nota1,
-            nota2,
-            nota3,
-            valortotal,
             idRegistro_FK
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s)
         """
 
         datos = (
             idCondicion_FK,
-            idEvidencia_FK,
             idPrograma_FK,
+            idItem_FK,
             idusuario_FK1,
-            idusuario_FK2,
-            idusuario_FK3,
-            nota1,
-            nota2,
-            nota3,
-            valortotal,
             idRegistro_FK
         )
 
@@ -255,11 +263,16 @@ class RegistroCalificado:
                a.nota3,
                a.valortotal,
                a.idPrograma_FK,
-               a.idRegistro_FK
+               a.idRegistro_FK,
+               i.item,
+               CONCAT(u.nombreUsuario, ' ', u.apellidoUsuario)
         FROM autoevaluacion a
         INNER JOIN programas_formacion p ON p.idPrograma = a.idPrograma_FK
         INNER JOIN condiciones c ON c.idCondicion = a.idCondicion_FK
-        INNER JOIN evidencias e ON e.idEvidencia = a.idEvidencia_FK
+        LEFT JOIN evidencias e ON e.idEvidencia = a.idEvidencia_FK
+        LEFT JOIN items i ON i.idItem = a.idItem_FK
+        LEFT JOIN usuarios u ON u.idUsuario = a.idusuario_FK1
+        ORDER BY a.idAutoevaluacion
         """
 
         cursor.execute(sql)
