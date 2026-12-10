@@ -105,31 +105,16 @@ class AccionesAutoevaluacion:
         if not items_elegidos:
             return
 
-        autoevaluacion_nueva.id_programa = registro[4]
-        evidencias = autoevaluacion_nueva.listar_evidencias()
-
-        evidencia = None
-        if evidencias:
-            print("\n========== EVIDENCIAS ==========")
-            for i, ev in enumerate(evidencias, start=1):
-                print(f"{i}. {ev[1]} ({ev[2] if ev[2] else 'sin tipo'}) - cargada el {self.fecha(ev[3])}")
-
-            evidencia = self.elegir(evidencias, "Elija la evidencia por su número: ")
-            if evidencia is None:
-                return
-        else:
-            print("\nEsa condición todavía no tiene evidencias para este programa.")
-
         usuarios = autoevaluacion_nueva.listar_usuarios()
         if not usuarios:
-            print("\nNo hay usuarios activos.")
+            print("\nNo hay evaluadores activos.")
             return
 
         print("\n========== EVALUADORES ==========")
         for i, usuario in enumerate(usuarios, start=1):
             print(f"{i}. {usuario[1]} {usuario[2]} ({usuario[3]})")
 
-        evaluador = self.elegir(usuarios, "Elija el usuario que va a evaluar: ")
+        evaluador = self.elegir(usuarios, "Elija el evaluador por su número: ")
         if evaluador is None:
             return
 
@@ -140,8 +125,7 @@ class AccionesAutoevaluacion:
                 id_programa=registro[4],
                 id_condicion=condicion[0],
                 id_item=item[0],
-                id_usuario=evaluador[0],
-                id_evidencia=evidencia[0] if evidencia else None
+                id_usuario=evaluador[0]
             )
 
             resultado = autoevaluacion_nueva.crear()
@@ -154,7 +138,6 @@ class AccionesAutoevaluacion:
             print(f"Usuario que evalúa: {evaluador[1]} {evaluador[2]}")
             print(f"Programa:           {registro[1]}")
             print(f"Condición:          {condicion[1]}")
-            print(f"Evidencia:          {evidencia[1] if evidencia else 'Sin evidencia'}")
             for item in items_elegidos:
                 print(f"Ítem:               {self.resumir(item[1], 200)}")
             print("******************************************")
