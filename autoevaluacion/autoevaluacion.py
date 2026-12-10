@@ -8,12 +8,13 @@ cursor = connect[1]
 class Autoevaluacion:
 
     def __init__(self, id_registro=None, id_programa=None, id_condicion=None,
-                 id_item=None, id_usuario=None):
+                 id_item=None, id_usuario=None, id_evidencia=None):
         self.id_registro = id_registro
         self.id_programa = id_programa
         self.id_condicion = id_condicion
         self.id_item = id_item
         self.id_usuario = id_usuario
+        self.id_evidencia = id_evidencia
 
     def listar_registros(self):
         sql = """
@@ -45,6 +46,17 @@ class Autoevaluacion:
         cursor.execute(sql, (self.id_condicion,))
         return cursor.fetchall()
 
+    def listar_evidencias(self):
+        sql = """
+        SELECT idEvidencia, nombre_archivo, tipo_archivo, fecha_carga
+        FROM evidencias
+        WHERE idPrograma_FK = %s
+        AND idCondicion_FK = %s
+        ORDER BY idEvidencia
+        """
+        cursor.execute(sql, (self.id_programa, self.id_condicion))
+        return cursor.fetchall()
+
     def listar_usuarios(self):
         sql = """
         SELECT idUsuario, nombreUsuario, apellidoUsuario, correoUsuario
@@ -62,15 +74,17 @@ class Autoevaluacion:
             idPrograma_FK,
             idCondicion_FK,
             idItem_FK,
+            idEvidencia_FK,
             idusuario_FK1
         )
-        VALUES (%s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s)
         """
         datos = (
             self.id_registro,
             self.id_programa,
             self.id_condicion,
             self.id_item,
+            self.id_evidencia,
             self.id_usuario
         )
 

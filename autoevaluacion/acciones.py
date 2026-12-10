@@ -27,6 +27,29 @@ class AccionesAutoevaluacion:
 
         return lista[opcion - 1]
 
+    def elegir_varios(self, lista, mensaje):
+        entrada = input(mensaje).strip().lower()
+
+        if entrada == "todos":
+            return list(lista)
+
+        elegidos = []
+        for parte in entrada.split(","):
+            try:
+                opcion = int(parte)
+            except ValueError:
+                print(f"'{parte.strip()}' no es un número.")
+                return None
+
+            if opcion < 1 or opcion > len(lista):
+                print(f"La opción {opcion} no es válida.")
+                return None
+
+            if lista[opcion - 1] not in elegidos:
+                elegidos.append(lista[opcion - 1])
+
+        return elegidos
+
     def resumir(self, texto, largo=110):
         texto = " ".join(str(texto).split())
         if len(texto) > largo:
@@ -76,16 +99,33 @@ class AccionesAutoevaluacion:
         for i, item in enumerate(items, start=1):
             print(f"{i}. {self.resumir(item[1])}")
 
-        item = self.elegir(items, "Elija el ítem que se va a evaluar: ")
-        if item is None:
+        items_elegidos = self.elegir_varios(
+            items, "Elija los ítems separados por coma (ej: 1,3) o escriba 'todos': "
+        )
+        if not items_elegidos:
             return
+
+        autoevaluacion_nueva.id_programa = registro[4]
+        evidencias = autoevaluacion_nueva.listar_evidencias()
+
+        evidencia = None
+        if evidencias:
+            print("\n========== EVIDENCIAS ==========")
+            for i, ev in enumerate(evidencias, start=1):
+                print(f"{i}. {ev[1]} ({ev[2] if ev[2] else 'sin tipo'}) - cargada el {self.fecha(ev[3])}")
+
+            evidencia = self.elegir(evidencias, "Elija la evidencia por su número: ")
+            if evidencia is None:
+                return
+        else:
+            print("\nEsa condición todavía no tiene evidencias para este programa.")
 
         usuarios = autoevaluacion_nueva.listar_usuarios()
         if not usuarios:
             print("\nNo hay usuarios activos.")
             return
 
-        print("\n========== USUARIOS ==========")
+        print("\n========== EVALUADORES ==========")
         for i, usuario in enumerate(usuarios, start=1):
             print(f"{i}. {usuario[1]} {usuario[2]} ({usuario[3]})")
 
@@ -93,23 +133,30 @@ class AccionesAutoevaluacion:
         if evaluador is None:
             return
 
-        autoevaluacion_nueva = autoevaluacion.Autoevaluacion(
-            id_registro=registro[0],
-            id_programa=registro[4],
-            id_condicion=condicion[0],
-            id_item=item[0],
-            id_usuario=evaluador[0]
-        )
+        creadas = 0
+        for item in items_elegidos:
+            autoevaluacion_nueva = autoevaluacion.Autoevaluacion(
+                id_registro=registro[0],
+                id_programa=registro[4],
+                id_condicion=condicion[0],
+                id_item=item[0],
+                id_usuario=evaluador[0],
+                id_evidencia=evidencia[0] if evidencia else None
+            )
 
-        resultado = autoevaluacion_nueva.crear()
+            resultado = autoevaluacion_nueva.crear()
+            if resultado[0] >= 1:
+                creadas += 1
 
-        if resultado[0] >= 1:
-            print("\nAutoevaluación creada correctamente.")
+        if creadas >= 1:
+            print(f"\nSe crearon {creadas} autoevaluación(es) correctamente.")
             print("\n******************************************")
             print(f"Usuario que evalúa: {evaluador[1]} {evaluador[2]}")
             print(f"Programa:           {registro[1]}")
             print(f"Condición:          {condicion[1]}")
-            print(f"Ítem:               {self.resumir(item[1], 200)}")
+            print(f"Evidencia:          {evidencia[1] if evidencia else 'Sin evidencia'}")
+            for item in items_elegidos:
+                print(f"Ítem:               {self.resumir(item[1], 200)}")
             print("******************************************")
         else:
             print("\nNo se pudo crear la autoevaluación.")

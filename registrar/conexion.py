@@ -5,7 +5,7 @@ def conectar():
         host ="localhost",
         user="root",
         password="root",
-        database="autoevaluaprofe4",
+        database="autoevaluaprofe3",
         port=3306
     )
 
